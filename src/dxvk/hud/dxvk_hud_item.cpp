@@ -435,7 +435,7 @@ namespace dxvk::hud {
                       | VK_ACCESS_SHADER_WRITE_BIT;
     bufferInfo.debugName = "HUD frame time data";
 
-    m_gpuBuffer = m_device->createBuffer(bufferInfo, VK_MEMORY_HEAP_DEVICE_LOCAL_BIT);
+    m_gpuBuffer = m_device->createBuffer(bufferInfo, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
 
     DxvkBufferViewKey textViewInfo = { };
     textViewInfo.format = VK_FORMAT_R8_UINT;
@@ -985,16 +985,16 @@ namespace dxvk::hud {
           // Cached memory, green
           color = 0xff208020u;
         } else if (!(type.properties.propertyFlags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT)) {
-          if (!chunk.mapped) {
-            // Fallback allocation, grey
-            color = 0xff201c18u;
-          } else {
-            // Uncached memory, red
-            color = 0xff202080u;
-          }
+          // Uncached memory, red
+          color = 0xff202080u;
         } else if (chunk.mapped) {
           // Host-visible VRAM, yellow
           color = 0xff208080u;
+        }
+
+        if (!(type.properties.propertyFlags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) && !chunk.mapped) {
+          // Fallback allocation, grey
+          color = 0xff201c18u;
         }
 
         int32_t chunkWidth = (chunk.pageCount + 15u) / 16u + 2;
@@ -1115,7 +1115,7 @@ namespace dxvk::hud {
       bufferInfo.debugName = "HUD memory data";
 
       m_dataBuffer = m_device->createBuffer(bufferInfo,
-        VK_MEMORY_HEAP_DEVICE_LOCAL_BIT |
+        VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT |
         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
         VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
     } else {
